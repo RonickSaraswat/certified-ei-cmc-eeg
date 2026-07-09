@@ -1,0 +1,59 @@
+# Posterior-collapse diagnostic: NO KL
+#
+# Identical to diag_base.yaml except KL is disabled entirely. This is the
+# cleanest test of the operating hypothesis "KL pulls the posterior too
+# tight, blocking input-dependent variation in posterior mean."
+#
+# Expected outcome if KL collapse is the cause:
+#   - mean_std (across examples) opens up substantially relative to diag_base
+#   - avg_post_std opens up to match parameter true_std order of magnitude
+#   - posterior-mean recovery correlations improve from ~0 toward 0.3+
+#
+# Expected outcome if KL is NOT the cause:
+#   - mean_std stays small even with no KL pressure → encoder is producing
+#     a near-constant function of its input, independent of regularisation
+#     → bottleneck is upstream of the posterior head
+
+simulation:
+  n_regions: 8
+  n_channels: 16
+  n_steps: 500
+  dt: 1.0
+  noise_std: 0.05
+  v_cond: 10.0
+
+model:
+  hidden_dim: 64
+  enc_layers: 4
+  graph_layers: 4
+  graph_block_type: relational
+  use_ssm: false
+  n_iterations: 4
+
+connectome:
+  mode: hard_sc_mask
+
+delays:
+  mode: v0
+
+posterior:
+  head: diagonal
+
+training:
+  epochs: 80
+  batch_size: 16
+  n_train: 1000
+  n_test: 128
+  seed: 0
+  lr: 3.0e-4
+  kl_weight: 0.0           # KL disabled — pure reconstruction-driven training
+  kl_warmup_epochs: 0      # no warmup needed when target weight is zero
+
+sensitivity:
+  n_samples: 50
+  delta_frac: 0.25
+  a_threshold: 0.5
+  b_threshold: 0.1
+
+identifiability:
+  targets: [tau_e, tau_i, H_e, H_i]

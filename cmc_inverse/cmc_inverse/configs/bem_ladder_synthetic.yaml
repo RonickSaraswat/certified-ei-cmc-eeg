@@ -1,0 +1,39 @@
+# BEM SNR ladder config.
+#
+# This intentionally matches the fsaverage BEM builder's 64-channel EEG
+# operator. The previous smoke config has only 16 synthetic channels, which
+# confounds a random-vs-BEM comparison by changing both lead-field geometry and
+# observable dimension. Keep R=8 to match the selected aparc labels.
+simulation:
+  n_regions: 8
+  n_channels: 64
+  n_steps: 100
+  dt: 1.0
+  noise_std: 0.01
+  v_cond: 10.0
+model:
+  hidden_dim: 32
+  enc_layers: 2
+  graph_layers: 1
+  graph_block_type: relational
+  use_ssm: false
+  n_iterations: 2
+connectome:
+  mode: hard_sc_mask
+delays:
+  mode: v0
+posterior:
+  head: diagonal
+training:
+  epochs: 3
+  batch_size: 4
+  n_train: 16
+  n_test: 8
+  seed: 0
+sensitivity:
+  n_samples: 2
+  delta_frac: 0.25
+  a_threshold: 0.5
+  b_threshold: 0.1
+identifiability:
+  targets: [tau_e, tau_i, H_e, H_i]

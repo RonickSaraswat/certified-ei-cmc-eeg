@@ -1,0 +1,38 @@
+# Medium synthetic config: R=8, longer simulation, more training, KL warmup.
+# Designed to produce oscillatory dynamics and meaningful posterior calibration.
+# Run after verifying small_synthetic first-run completes successfully.
+simulation:
+  n_regions: 8
+  n_channels: 16
+  n_steps: 500
+  dt: 1.0
+  noise_std: 0.05
+  v_cond: 10.0
+model:
+  hidden_dim: 32
+  enc_layers: 2
+  graph_layers: 1
+  graph_block_type: relational
+  use_ssm: false
+  n_iterations: 2
+connectome:
+  mode: hard_sc_mask
+delays:
+  mode: v0
+posterior:
+  head: diagonal
+training:
+  epochs: 120
+  batch_size: 32
+  n_train: 1000
+  n_test: 256
+  seed: 0
+  kl_weight: 1.0e-4
+  kl_warmup_epochs: 20
+sensitivity:
+  n_samples: 50
+  delta_frac: 0.25
+  a_threshold: 0.5
+  b_threshold: 0.1
+identifiability:
+  targets: [tau_e, tau_i, H_e, H_i]

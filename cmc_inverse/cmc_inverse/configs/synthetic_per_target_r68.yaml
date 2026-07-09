@@ -1,0 +1,56 @@
+# Synthetic per-target FF/FB at R=68 — atlas-scale Track B feasibility config.
+#
+# n_regions matches the Desikan-Killiany cortical parcellation. n_channels
+# matches LEMON's 61 EEG sensors so the synthetic forward model is comparable
+# to the real-data target. n_steps is reduced for FIM compute tractability at
+# this scale; raise to 500 for the final result if the reduced pass produces a
+# clean spectrum.
+
+simulation:
+  n_regions: 68
+  n_channels: 61      # LEMON-matched
+  n_steps: 200        # reduced from 500 for FIM tractability at R=68
+  dt: 1.0
+  noise_std: 0.05
+  v_cond: 10.0
+  gain_mode: edgewise_per_target
+  sc_density: 0.10    # ~462 edges; closer to real cortical SC sparsity
+
+model:
+  hidden_dim: 64
+  enc_layers: 4
+  graph_layers: 4
+  graph_block_type: relational
+  use_ssm: false
+  n_iterations: 4
+  use_connectome: true
+  use_delays: true
+  v_cond_init: 10.0
+
+connectome:
+  mode: direct_plus_polysynaptic
+  alpha: 1.0
+  beta: 0.1
+  polysynaptic_hops: 2
+
+posterior:
+  head: diagonal
+
+training:
+  epochs: 150
+  batch_size: 8
+  n_train: 1024
+  n_test: 128
+  seed: 0
+  lr: 3.0e-4
+  kl_weight: 1.0e-3
+  kl_warmup_epochs: 25
+
+sensitivity:
+  n_samples: 25
+  delta_frac: 0.25
+  a_threshold: 0.5
+  b_threshold: 0.1
+
+identifiability:
+  targets: [tau_e, tau_i, H_e, H_i]

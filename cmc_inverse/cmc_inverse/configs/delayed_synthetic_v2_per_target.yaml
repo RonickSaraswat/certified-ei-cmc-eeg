@@ -1,0 +1,66 @@
+# Delayed synthetic v2 — per-target FF/FB gain truth + delays + polysynaptic.
+#
+# Differs from delayed_synthetic_v2_edgewise only in simulation.gain_mode:
+# instead of independent per-edge gains, each target region draws a single
+# gain (a_ff[tgt], a_fb[tgt]) and the full coupling is
+#     g_ff[tgt, src] = sc[tgt, src] * a_ff[tgt]
+#     g_fb[tgt, src] = sc[tgt, src] * a_fb[tgt]
+#
+# This is the identifiable subspace selected by the FIM spectrum analysis on
+# edgewise FF/FB: 2R = 16 parameters capture ≳80% of the recoverable variance
+# under the SC-support-restricted row basis on broadband CSD, and ≳95% under
+# the SC-weighted row basis on summed multi-band CSD.
+
+simulation:
+  n_regions: 8
+  n_channels: 16
+  n_steps: 500
+  dt: 1.0
+  noise_std: 0.05
+  v_cond: 10.0
+  gain_mode: edgewise_per_target
+
+model:
+  hidden_dim: 64
+  enc_layers: 4
+  graph_layers: 4
+  graph_block_type: relational
+  use_ssm: false
+  n_iterations: 4
+  use_connectome: true
+  use_delays: true
+  v_cond_init: 10.0
+
+connectome:
+  mode: direct_plus_polysynaptic
+  alpha: 1.0
+  beta: 0.1
+  polysynaptic_hops: 2
+
+posterior:
+  head: diagonal
+
+training:
+  epochs: 150
+  batch_size: 32
+  n_train: 2000
+  n_test: 256
+  seed: 0
+  lr: 3.0e-4
+  kl_weight: 1.0e-3
+  kl_warmup_epochs: 25
+  spectral_weight: 0.05
+  spectral_alpha_weight: 0.02
+  spectral_complex_weight: 0.1
+  spectral_complex_alpha_weight: 0.1
+  csd_alpha_weight: 0.05
+  coherence_alpha_weight: 0.05
+
+sensitivity:
+  n_samples: 100
+  delta_frac: 0.25
+  a_threshold: 0.5
+  b_threshold: 0.1
+
+identifiability:
+  targets: [tau_e, tau_i, H_e, H_i]

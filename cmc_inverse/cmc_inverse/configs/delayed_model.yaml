@@ -1,0 +1,23 @@
+# v0.2 with v2 distance-binned conduction delays. Otherwise inherits default.
+simulation:
+  n_regions: 16
+  n_channels: 32
+  n_steps: 200
+  dt: 1.0
+  noise_std: 0.01
+  v_cond: 10.0
+delays:
+  mode: v2
+  conduction_velocity: 10.0
+  num_bins: 4
+model:
+  graph_block_type: gated
+  use_ssm: true
+  n_iterations: 3
+connectome:
+  mode: soft_sc_prior
+posterior:
+  head: diagonal
+training:
+  epochs: 5
+  batch_size: 8

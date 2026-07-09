@@ -1,0 +1,41 @@
+# v0.2 default config: R=16, K=3 correction iterations, gated graph, soft SC, v1 delays.
+simulation:
+  n_regions: 16
+  n_channels: 32
+  n_steps: 200
+  dt: 1.0
+  noise_std: 0.01
+  v_cond: 10.0
+model:
+  hidden_dim: 64
+  enc_layers: 3
+  graph_layers: 2
+  graph_block_type: gated
+  use_ssm: true
+  ssm_state_dim: 64
+  n_iterations: 3
+connectome:
+  mode: soft_sc_prior
+  alpha: 1.0
+  beta: 0.3
+  polysynaptic_hops: 2
+  sparse_l1: 1e-3
+delays:
+  mode: v1
+  conduction_velocity: 10.0
+posterior:
+  head: diagonal
+training:
+  epochs: 5
+  batch_size: 8
+  lr: 3e-4
+  n_train: 64
+  n_test: 32
+  seed: 0
+sensitivity:
+  n_samples: 4
+  delta_frac: 0.25
+  a_threshold: 0.5
+  b_threshold: 0.1
+identifiability:
+  targets: [tau_e, tau_i, H_e, H_i]

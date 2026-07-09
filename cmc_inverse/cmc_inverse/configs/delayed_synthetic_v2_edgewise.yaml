@@ -1,0 +1,66 @@
+# Delayed synthetic v2 — edgewise FF/FB gain truth + delays + polysynaptic.
+#
+# Differs from delayed_synthetic_v1 only in simulation.gain_mode: every nonzero
+# SC edge receives its own independent FF and FB gain draw from g_ff_range /
+# g_fb_range. Under this benchmark, raw SC alone no longer perfectly correlates
+# with the truth on nonzero edges, so correlation-on-nonzero-edges actually
+# tests edgewise FF/FB recovery rather than structural geometry.
+#
+# Carried over from v1:
+#   1. Differentiable conduction delays (use_delays: true)
+#   2. Polysynaptic connectome operator (direct_plus_polysynaptic)
+#   3. Phase-sensitive spectral and CSD losses
+
+simulation:
+  n_regions: 8
+  n_channels: 16
+  n_steps: 500
+  dt: 1.0
+  noise_std: 0.05
+  v_cond: 10.0
+  gain_mode: edgewise
+
+model:
+  hidden_dim: 64
+  enc_layers: 4
+  graph_layers: 4
+  graph_block_type: relational
+  use_ssm: false
+  n_iterations: 4
+  use_connectome: true
+  use_delays: true
+  v_cond_init: 10.0
+
+connectome:
+  mode: direct_plus_polysynaptic
+  alpha: 1.0
+  beta: 0.1
+  polysynaptic_hops: 2
+
+posterior:
+  head: diagonal
+
+training:
+  epochs: 150
+  batch_size: 32
+  n_train: 2000
+  n_test: 256
+  seed: 0
+  lr: 3.0e-4
+  kl_weight: 1.0e-3
+  kl_warmup_epochs: 25
+  spectral_weight: 0.05
+  spectral_alpha_weight: 0.02
+  spectral_complex_weight: 0.1
+  spectral_complex_alpha_weight: 0.1
+  csd_alpha_weight: 0.05
+  coherence_alpha_weight: 0.05
+
+sensitivity:
+  n_samples: 100
+  delta_frac: 0.25
+  a_threshold: 0.5
+  b_threshold: 0.1
+
+identifiability:
+  targets: [tau_e, tau_i, H_e, H_i]

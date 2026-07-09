@@ -1,0 +1,77 @@
+# Medium synthetic v4 — prior fix + capacity scale-up, full-scale run.
+#
+# Two structural changes relative to v3 (medium_synthetic_v3.yaml):
+#
+# 1. KL prior is now data-matched. The theta term in
+#    CMCPosterior.kl_to_prior uses a per-parameter Gaussian whose moments
+#    match the empirical raw-space distribution induced by the simulator's
+#    uniform-in-physical-space sampling. This removes the systematic bias
+#    toward the midpoint of PARAM_BOUNDS that the N(0, I) prior produced in
+#    v3 (see run3_medium.md: predicted bias matched observed bias to two
+#    decimals for tau_e, tau_i, H_e, H_i). x0, g_ff, g_fb still use N(0, I).
+#
+# 2. Encoder / graph / iteration capacity is scaled up so the model can
+#    actually use EEG features to deviate from the prior. v3 produced
+#    posterior means with correlation ~0 against truth, indicating the
+#    encoder was outputting a near-constant prior-centred distribution.
+#
+# kl_weight is now interpreted as beta-VAE beta. losses.py divides the KL
+# sum by batch_size, so the contribution is per-sample-mean and invariant to
+# batch size. v3 used a batch-summed KL with kl_weight=1e-4 and B=32, which
+# gave a weighted-KL contribution of about 10 per batch. The equivalent
+# per-sample-mean beta is 10 / (KL_per_sample_v3) ~ 1e-4 * 32 = 3.2e-3 for
+# v3's prior shape. With the new data-matched prior (roughly 3x larger raw
+# KL per dim because the prior std is tighter), kl_weight=1e-3 keeps the
+# weighted-KL contribution at training start in the same order as v3, while
+# letting the per-sample interpretation hold.
+#
+# Success criterion (run-time, on the calibration arrays):
+#   posterior-mean correlation with truth > 0.3 on tau_i AND H_i, the two
+#   most identifiable targets per sensitivity (Fig 12). If correlation is
+#   still ~0, capacity was not the bottleneck and the next investigation is
+#   the loss-iteration design (n_iterations effect, monotone weight,
+#   whether predictive-correction is actually carrying signal).
+
+simulation:
+  n_regions: 8
+  n_channels: 16
+  n_steps: 500
+  dt: 1.0
+  noise_std: 0.05
+  v_cond: 10.0
+
+model:
+  hidden_dim: 64        # v3: 32   -> 2x encoder width
+  enc_layers: 4         # v3: 2    -> deeper EEG feature extractor
+  graph_layers: 4       # v3: 1    -> 4 hops of region message passing
+  graph_block_type: relational
+  use_ssm: false
+  n_iterations: 4       # v3: 2    -> more predictive-correction cycles
+
+connectome:
+  mode: hard_sc_mask
+
+delays:
+  mode: v0
+
+posterior:
+  head: diagonal        # full-cov is wrong fix for "no correlation"; revisit later
+
+training:
+  epochs: 150           # v3: 120  -> allow convergence with deeper model
+  batch_size: 32
+  n_train: 2000         # v3: 1000 -> 2x synthetic samples
+  n_test: 256
+  seed: 0
+  kl_weight: 1.0e-3     # interpreted as beta-VAE beta after the per-sample
+                        # normalisation in losses.py. See header for derivation.
+  kl_warmup_epochs: 25  # v3: 20   -> warm up with bigger model and tighter prior
+
+sensitivity:
+  n_samples: 100        # v3: 50   -> sharper sensitivity estimates
+  delta_frac: 0.25
+  a_threshold: 0.5
+  b_threshold: 0.1
+
+identifiability:
+  targets: [tau_e, tau_i, H_e, H_i]

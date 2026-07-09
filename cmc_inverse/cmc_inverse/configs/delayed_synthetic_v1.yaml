@@ -1,0 +1,80 @@
+# Delayed synthetic v1 — differentiable conduction delays + polysynaptic coupling.
+#
+# Adds three capabilities relative to medium_synthetic_v4:
+#
+# 1. Differentiable conduction delays (use_delays: true)
+#    The torch CMCSimulator is replaced by DelayedCMCSimulator, which uses
+#    fractional linear interpolation over a firing-rate history buffer. The
+#    conduction velocity v_cond is a learnable scalar (mm/ms). Gradients flow
+#    through v_cond via the fractional part of the delay computation.
+#
+# 2. Polysynaptic connectome operator (use_connectome: true)
+#    Replaces the plain SC mask with ConnectomeOperator(direct_plus_polysynaptic).
+#    Effective coupling = [alpha * row_norm(SC) + beta * poly_mask] * softplus(g_raw).
+#    Fixes the SC^2 double-multiplication bug from v4 and earlier.
+#
+# 3. Spectral losses
+#    Adds FFT magnitude MSE terms for broadband, alpha (8-12 Hz), and beta
+#    (15-30 Hz) bands. Requires delay-equipped simulator to produce spectral
+#    phase structure that the loss can usefully constrain.
+#
+# Scientific goal: demonstrate that differentiable delays improve FF/FB
+# connectivity recovery by introducing spectral phase constraints that
+# are absent from the delay-free model.
+
+simulation:
+  n_regions: 8
+  n_channels: 16
+  n_steps: 500
+  dt: 1.0
+  noise_std: 0.05
+  v_cond: 10.0
+
+model:
+  hidden_dim: 64
+  enc_layers: 4
+  graph_layers: 4
+  graph_block_type: relational
+  use_ssm: false
+  n_iterations: 4
+  use_connectome: true       # polysynaptic SC^k coupling (Direction 5)
+  use_delays: true           # differentiable conduction delays (Direction 3)
+  v_cond_init: 10.0          # initial conduction velocity in mm/ms (learnable)
+
+connectome:
+  mode: direct_plus_polysynaptic
+  alpha: 1.0
+  beta: 0.1                  # small initial polysynaptic weight; learned during training
+  polysynaptic_hops: 2
+
+posterior:
+  head: diagonal
+
+training:
+  epochs: 150
+  batch_size: 32
+  n_train: 2000
+  n_test: 256
+  seed: 0
+  lr: 3.0e-4
+  kl_weight: 1.0e-3
+  kl_warmup_epochs: 25
+  # Spectral loss weights.
+  #
+  # Phase-blind magnitude terms (small weight, kept for stability):
+  spectral_weight: 0.05               # broadband FFT magnitude MSE
+  spectral_alpha_weight: 0.02         # alpha-band (8-12 Hz) magnitude MSE
+  # Phase-sensitive terms (the load-bearing signal for FF/FB recovery):
+  spectral_complex_weight: 0.1        # broadband real+imag FFT MSE
+  spectral_complex_alpha_weight: 0.1  # alpha-band real+imag FFT MSE
+  csd_alpha_weight: 0.05              # alpha-band cross-spectral density MSE
+  coherence_alpha_weight: 0.05        # alpha-band coherence MSE
+
+sensitivity:
+  n_samples: 100
+  delta_frac: 0.25
+  a_threshold: 0.5
+  b_threshold: 0.1
+
+identifiability:
+  targets: [tau_e, tau_i, H_e, H_i]

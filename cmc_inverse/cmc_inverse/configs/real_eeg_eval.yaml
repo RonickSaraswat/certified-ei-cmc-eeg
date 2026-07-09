@@ -1,0 +1,27 @@
+# Stub config gating v0.3 real-EEG posterior predictive evaluation.
+# Only the lead-field path is filled in; everything else inherits default.
+# v0.3 work will populate dataset paths, montage spec, preprocessing pipeline.
+simulation:
+  n_regions: 32
+  n_channels: 64
+  n_steps: 1000
+  dt: 1.0
+  noise_std: 0.05
+model:
+  graph_block_type: gated
+  use_ssm: true
+  n_iterations: 5
+connectome:
+  mode: direct_plus_polysynaptic
+delays:
+  mode: v2
+  conduction_velocity: 10.0
+posterior:
+  head: ensemble
+  ensemble_size: 4
+training:
+  epochs: 0   # no synthetic-only training in real-eeg eval mode
+real_eeg:
+  dataset: TODO
+  montage: TODO
+  preprocessing: TODO

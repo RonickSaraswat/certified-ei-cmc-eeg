@@ -1,0 +1,56 @@
+# Posterior-collapse diagnostic: ENSEMBLE POSTERIOR
+#
+# Identical to diag_base.yaml except the posterior head is an ensemble of
+# 4 diagonal-Gaussian members. Tests whether the diagonal Gaussian family
+# is itself the bottleneck — ensembles resist mode collapse because each
+# member must independently fit the data, yielding a non-degenerate
+# averaged posterior even if individual members would otherwise collapse.
+#
+# Expected outcome if posterior family is the bottleneck:
+#   - mean_std opens up while KL pressure stays
+#   - posterior-mean recovery correlations improve
+
+simulation:
+  n_regions: 8
+  n_channels: 16
+  n_steps: 500
+  dt: 1.0
+  noise_std: 0.05
+  v_cond: 10.0
+
+model:
+  hidden_dim: 64
+  enc_layers: 4
+  graph_layers: 4
+  graph_block_type: relational
+  use_ssm: false
+  n_iterations: 4
+
+connectome:
+  mode: hard_sc_mask
+
+delays:
+  mode: v0
+
+posterior:
+  head: ensemble
+  ensemble_size: 4
+
+training:
+  epochs: 80
+  batch_size: 16
+  n_train: 1000
+  n_test: 128
+  seed: 0
+  lr: 3.0e-4
+  kl_weight: 1.0e-3
+  kl_warmup_epochs: 15
+
+sensitivity:
+  n_samples: 50
+  delta_frac: 0.25
+  a_threshold: 0.5
+  b_threshold: 0.1
+
+identifiability:
+  targets: [tau_e, tau_i, H_e, H_i]

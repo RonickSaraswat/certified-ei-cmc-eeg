@@ -1,0 +1,59 @@
+# Posterior-collapse diagnostic: NO KL + ENSEMBLE
+#
+# Maximum-freedom configuration: no KL pressure, ensemble posterior head.
+# This removes both candidate collapse causes simultaneously.
+#
+# Decision rule for the diagnostic suite:
+#   - If THIS run still shows mean_std << true_std and near-zero recovery
+#     correlations, neither KL nor diagonal-posterior family is the
+#     bottleneck. The cause is upstream — the encoder + predictive-loop
+#     pipeline isn't extracting input-dependent features. That kicks the
+#     project to Option C: non-amortized inference (Laplace approximation
+#     / VB-DCM equivalent) on the same forward model.
+#   - If this run recovers but the individual single-fix runs (diag_no_kl,
+#     diag_ensemble) do not, both fixes are needed jointly.
+
+simulation:
+  n_regions: 8
+  n_channels: 16
+  n_steps: 500
+  dt: 1.0
+  noise_std: 0.05
+  v_cond: 10.0
+
+model:
+  hidden_dim: 64
+  enc_layers: 4
+  graph_layers: 4
+  graph_block_type: relational
+  use_ssm: false
+  n_iterations: 4
+
+connectome:
+  mode: hard_sc_mask
+
+delays:
+  mode: v0
+
+posterior:
+  head: ensemble
+  ensemble_size: 4
+
+training:
+  epochs: 80
+  batch_size: 16
+  n_train: 1000
+  n_test: 128
+  seed: 0
+  lr: 3.0e-4
+  kl_weight: 0.0
+  kl_warmup_epochs: 0
+
+sensitivity:
+  n_samples: 50
+  delta_frac: 0.25
+  a_threshold: 0.5
+  b_threshold: 0.1
+
+identifiability:
+  targets: [tau_e, tau_i, H_e, H_i]

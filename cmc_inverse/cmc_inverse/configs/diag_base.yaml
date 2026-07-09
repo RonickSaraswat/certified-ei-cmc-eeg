@@ -1,0 +1,59 @@
+# Posterior-collapse diagnostic: BASELINE
+#
+# Replica of medium_synthetic_v4 at half scale. Acts as the control for the
+# diagnostic matrix. Establishes that the existing v4-style training
+# produces the near-zero posterior-mean recovery seen in run4_medium.md
+# under our smaller run budget.
+#
+# Diagnostic question: does the encoder/posterior produce per-example
+# variation in posterior mean? Measured via the new per-epoch logging that
+# records, for each CMC parameter (tau_e, tau_i, H_e, H_i):
+#   - true_std        empirical std of ground-truth values
+#   - mean_std        std across examples of the *posterior mean*
+#   - avg_post_std    average per-sample posterior std
+#
+# Compare against diag_no_kl, diag_ensemble, diag_no_kl_ensemble.
+
+simulation:
+  n_regions: 8
+  n_channels: 16
+  n_steps: 500
+  dt: 1.0
+  noise_std: 0.05
+  v_cond: 10.0
+
+model:
+  hidden_dim: 64
+  enc_layers: 4
+  graph_layers: 4
+  graph_block_type: relational
+  use_ssm: false
+  n_iterations: 4
+
+connectome:
+  mode: hard_sc_mask
+
+delays:
+  mode: v0
+
+posterior:
+  head: diagonal
+
+training:
+  epochs: 80               # half-scale: enough for collapse signature to stabilise
+  batch_size: 16
+  n_train: 1000
+  n_test: 128
+  seed: 0
+  lr: 3.0e-4
+  kl_weight: 1.0e-3        # full KL — the suspected collapse driver
+  kl_warmup_epochs: 15
+
+sensitivity:
+  n_samples: 50
+  delta_frac: 0.25
+  a_threshold: 0.5
+  b_threshold: 0.1
+
+identifiability:
+  targets: [tau_e, tau_i, H_e, H_i]

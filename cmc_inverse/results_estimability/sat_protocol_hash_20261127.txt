@@ -1,0 +1,17 @@
+file: paper/PROTOCOL_SATURATION_20261127.md
+sha256: b0cfdb8997fff45a5d07ab11918e946e9e98932f56e1a3c939c73b8f6c440d76
+analysis script sha256: 5666a6cbf7cff2da53bb8158010f4ca8b8f3f6ac1339f392d93778bb970a934d
+recorded: 2026-11-27T23:45:31Z
+kappa at new operating points seen before this: seed 11 at self-gain 33.75 only (code check)
+AMENDED 2026-11-27T23:46:25Z, before any confirmation run: analysis script changed to apply Holm within each family as §3 states (it had pooled all levels).
+analysis script sha256 (amended): 36fe46c9aa13f000b1bb81f4f6ff7bcc7d5c7c34e5530e903e820accfe3f81cc
+protocol sha256 unchanged: b0cfdb8997fff45a5d07ab11918e946e9e98932f56e1a3c939c73b8f6c440d76
+NOTE 2026-11-27T23:48:27Z: §4's full error-budget check is run with run_error_budget_audit.py (all three A3 terms), since run_stationary_test's measured mode has only the differentiation term. Smoke-tested at seed 11 only.
+AMENDMENT 1 2026-11-27T23:58:28Z, before any confirmation run:
+protocol sha256: 13580ab91350987735b90d27389bbc192ee01cc011ae9936eb9af7d68972fd21
+analysis script sha256: 108d0dbbd8e3560afc499089d691ea0ca6596aaa7b065bcc1953fa51b728df50
+run_stationary_test sha256: aa25e36774dea90959790db100d4de032b766ca263ff81e1c5c863bc6d7f9425
+DATE FIX 2026-11-27T23:58:39Z: amendment heading and comments said 2026-11-28; corrected to 2026-11-27 (local date). No rule changed.
+protocol sha256: 3e91a09c6596756786bae7347be76200be92f119fa9d0f43ad47e753bcadbdab
+analysis script sha256: 8e8ba5236265d1ec6060f6d7ad9b6220dafb2a25ed956857e6e9544baad9e003
+run_stationary_test sha256: b6eed6d9541b995b6df3bcb893131edae751381400c410391b3fff348bf803a3
